@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIBECHECKR by Emir</title>
+    <style>
+        /* === 1-4-1 GRID SİSTEMİ & TEMEL AYARLAR === */
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+            
+            /* KRİTİK NOKTA: Dynamic Viewport Height */
+            height: 100dvh; 
+            
+            /* KRİTİK NOKTA: 1-4-1 Grid Yapısı */
+            display: grid;
+            grid-template-rows: 1fr 4fr 1fr; /* Üst - Orta - Alt */
+            grid-template-columns: 100%;     /* Tek kolon */
+            
+            overflow: hidden; /* Scroll yasak */
+            box-sizing: border-box;
+        }
+
+        /* === ORTAK KONTEYNER AYARLARI === */
+        /* Tüm ana bölümler (Home, Loading, Result) 
+           sadece ORTA SATIRDA (4fr) yaşayacak */
+        .section-container {
+            grid-row: 2 / 3; /* 2. Satıra yerleş */
+            
+            width: 100%;
+            max-width: 400px; /* Tablette çok yayılmasın */
+            justify-self: center; /* Yatayda ortala */
+            align-self: center;   /* Dikeyde ortala */
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+
+        /* === GİRİŞ EKRANI ÖZEL === */
+        .header-group {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        h1 { 
+            margin: 0; 
+            font-size: 1.5rem; 
+            font-weight: 900;
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            color: #fff;
+        }
+        
+        .logo-icon { 
+            font-size: 45px; 
+            color: #39FF14; 
+            margin-bottom: 5px;
+            filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.8));
+        }
+        
+        .subtitle {
+            color: #aaa;
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-style: italic;
+            line-height: 1.2;
+        }
+
+        .instruction-text {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin: 10px 0 25px 0;
+            text-align: center;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .upload-btn-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .btn-neon {
+            width: 100%;
+            border: 3px solid #39FF14;
+            background-color: rgba(57, 255, 20, 0.05);
+            color: #39FF14;
+            padding: 18px 0;
+            font-size: 20px;
+            font-weight: 900;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.1s;
+        }
+
+        .btn-neon:active { transform: scale(0.98); background-color: #39FF14; color: #000; }
+
+        input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0; top: 0; opacity: 0; cursor: pointer;
+            height: 100%; width: 100%;
+        }
+
+        .love-note {
+            color: #ff4d4d;
+            font-weight: bold;
+            font-size: 13px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 10px red; } 100% { opacity: 0.8; } }
+
+
+        /* === LOADING EKRANI === */
+        #loading {
+            display: none; /* JS ile açılır, section-container özelliklerini taşır */
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid rgba(57, 255, 20, 0.2);
+            border-top: 5px solid #39FF14;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 16px; color: #39FF14; font-weight: bold; }
+
+
+        /* === SONUÇ EKRANI === */
+        #result-area {
+            display: none; /* JS ile açılır */
+            gap: 20px;
+        }
+
+        /* Küçük Yuvarlak Resim */
+        .thumbnail-container {
+            width: 100px;  /* Küçük ve zarif */
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #39FF14;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+            flex-shrink: 0;
+        }
+
+        #preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* İçerik Kartı */
+        .result-content {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .roast-title {
+            color: #888;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .roast-text {
+            color: #fff;
+            font-size: 1.2rem;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .score-box {
+            color: #39FF14;
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .refresh-btn:hover { border-color: #fff; color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <div id="home-container" class="section-container">
+        
+        <div class="header-group">
+            <div class="logo-icon">⚡</div>
+            <h1>VIBECHECKR by Emir</h1>
+            <div class="subtitle">intiba analiz sayfası.</div>
+        </div>
+
+        <p class="instruction-text">
+            Galerinden bir fotoğraf seç, arkana yaslan ve auranı keşfet... 👇
+        </p>
+
+        <div class="upload-btn-wrapper">
+            <button class="btn-neon">📸 FOTOĞRAF YÜKLE</button>
+            <input type="file" id="imageInput" accept="image/*">
+        </div>
+
+        <div class="love-note">Biricik aşkım Ecrin'e sevgilerle... ❤️</div>
+    </div>
+
+
+    <div id="loading" class="section-container">
+        <div class="spinner"></div>
+        <div id="loading-message" class="loading-text">Aura taranıyor...</div>
+    </div>
+
+
+    <div id="result-area" class="section-container">
+        
+        <div class="thumbnail-container">
+            <img id="preview-image" src="">
+        </div>
+
+        <div class="result-content">
+            <div>
+                <div class="roast-title">Analiz Sonucu</div>
+                <div id="roast-text" class="roast-text"></div>
+            </div>
+
+            <div id="score-box" class="score-box"></div>
+        </div>
+
+        <button class="refresh-btn" onclick="location.reload()">
+            🔄 Tekrar Dene
+        </button>
+    </div>
+
+    <script>
+        // --- ÖVGÜ LİSTESİ ---
+        const compliments = [
+            "Bu fotoğraftan resmen 'Main Character' (Başrol) enerjisi taşıyor! 🌟🎬",
+            "Kusursuz. Sanki Pinterest'in en popüler panolarından fırlamış gibi. ✨📸",
+            "O kadar cool duruyor ki telefonumun ekranı dondu sandım. ❄️😎",
+            "Yalan yok, bu 'aura'yı parayla satın alamazsın. Doğuştan gelen bir şey. 💎🔥",
+            "Işık, kompozisyon, duruş... Sanki bir sanat eseri. 🎨🖼️",
+            "Etkileyici. Sadece durarak bile etrafa kalite saçıyorsun. 💅🚀",
+            "Bu kareye ne kadar baksam o kadar 'klas' görüyorum. 🥂🕶️",
+            "Sözlüğe 'Karizma' kelimesinin yanına bu fotoyu koymalılar. 📖✨",
+            "Göz kamaştırıcı. Resmen ekranın parlaklığı otomatik arttı. ☀️💡",
+            "Çok net ve temiz bir tarz. Zamansız bir estetik. ⏳🕊️",
+            "Netflix dizisi olsa, kapak fotoğrafı kesin bu olurdu. 📺🍿",
+            "Bu fotoğrafın altında 'Kalite' yazmasına gerek yok, zaten bağırıyor. 📢🔝",
+            "Mükemmel bir denge. Ne eksik ne fazla, her şey tam kararında. ⚖️👌",
+            "Bu nasıl bir enerji? Modumu anında %100'e çıkardı. 🔋⚡",
+            "Efsane. Başka söze gerek yok, 10 numara 5 yıldız. ⭐⭐⭐⭐⭐"
+        ];
+
+        // LOADING MESAJLARI
+        const loadingMessages = [
+            "Aura taranıyor...",
+            "Karizma hesaplanıyor...",
+            "Güzellik analizi yapılıyor...",
+            "Bu arada gözlerin çok güzelmiş... 👀",
+            "Emir, Ecrin'i çok seviyor... ❤️",
+            "Sonuçlar hazırlanıyor... ✨"
+        ];
+
+        const imageInput = document.getElementById('imageInput');
+        const homeContainer = document.getElementById('home-container');
+        const loadingScreen = document.getElementById('loading');
+        const resultArea = document.getElementById('result-area');
+        
+        const loadingMsgElement = document.getElementById('loading-message');
+        const previewImage = document.getElementById('preview-image');
+        const roastText = document.getElementById('roast-text');
+        const scoreBox = document.getElementById('score-box');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImage.src = event.target.result;
+                    startProcess();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function startProcess() {
+            // Grid düzeni bozulmasın diye 'flex' olarak açıyoruz
+            homeContainer.style.display = 'none'; 
+            loadingScreen.style.display = 'flex'; 
+            
+            let msgIndex = 0;
+
+            const messageInterval = setInterval(() => {
+                msgIndex++;
+                if (msgIndex < loadingMessages.length) {
+                    loadingMsgElement.innerText = loadingMessages[msgIndex];
+                }
+            }, 1000);
+
+            setTimeout(() => {
+                clearInterval(messageInterval);
+                loadingScreen.style.display = 'none'; 
+                showResult(); 
+            }, 6000);
+        }
+
+        function showResult() {
+            const randomIndex = Math.floor(Math.random() * compliments.length);
+            const randomScore = (Math.random() * (10.0 - 9.0) + 9.0).toFixed(1);
+
+            roastText.innerText = compliments[randomIndex];
+            scoreBox.innerText = randomScore + " / 10";
+
+            resultArea.style.display = 'flex'; // Grid hücresi içinde flex davranır
+        }
+    </script>
+</body>
+</html>
